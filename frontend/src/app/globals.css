@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Palette de la maquette Dungeon : indigo #2e2a6b, orange #e8701a, neutres « stone ». */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 244 38% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 244 38% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 244 38% 9%;
+    --primary: 244 44% 29%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 60 5% 96%;
+    --secondary-foreground: 244 38% 9%;
+    --muted: 60 5% 96%;
+    --muted-foreground: 25 5% 45%;
+    --accent: 60 5% 96%;
+    --accent-foreground: 244 38% 9%;
+    --destructive: 4 74% 49%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 20 6% 90%;
+    --input: 20 6% 90%;
+    --ring: 244 44% 29%;
+    --radius: 0.625rem;
+    --brand: 25 82% 51%;
+    --brand-foreground: 0 0% 100%;
+    --brand-soft: 30 100% 96%;
+    --sidebar: 60 9% 98%;
+    --sidebar-active: 251 91% 95%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 13px;
+  }
+}
