@@ -8,7 +8,14 @@ import { getAppSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Connexion" };
 
-export default async function LoginPage() {
+const ERRORS: Record<string, string> = {
+  forbidden: "Votre compte n'a pas le rôle administrateur requis pour accéder à l'inventaire.",
+  auth: "La connexion a échoué. Veuillez réessayer.",
+};
+
+export default async function LoginPage({ searchParams }: { searchParams: { error?: string } }) {
+  const error = searchParams.error ? ERRORS[searchParams.error] ?? ERRORS.auth : undefined;
+
   if (await getAppSession()) redirect(HOME_PATH);
 
   return (
@@ -19,6 +26,12 @@ export default async function LoginPage() {
         <p className="mb-7 text-sm text-muted-foreground">
           Connectez-vous à Dungeon pour accéder à l&apos;inventaire IT.
         </p>
+
+        {error && (
+          <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-left text-xs text-red-700">
+            {error}
+          </p>
+        )}
 
         <div className="flex flex-col gap-2.5">
           <a

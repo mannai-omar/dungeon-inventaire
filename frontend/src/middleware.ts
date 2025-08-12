@@ -16,5 +16,5 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   // Exclut la connexion, les routes d'authentification, l'API (protégée séparément) et les fichiers statiques.
-  matcher: ["/((?!login|api/|_next/static|_next/image|favicon.ico|logo.png).*)"],
+  matcher: ["/((?!login|logout|api/|_next/static|_next/image|favicon.ico|logo.png).*)"],
 };

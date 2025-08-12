@@ -5,4 +5,6 @@ export const SOCIAL_CONNECTIONS = {
 } as const;
 
 export const LOGIN_PATH = "/login";
+/** Point de déconnexion unique : ferme la session applicative puis la session du fournisseur. */
+export const LOGOUT_PATH = "/logout";
 export const HOME_PATH = "/";
