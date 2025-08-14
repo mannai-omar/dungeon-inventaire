@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2Res
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,6 +15,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoders;
@@ -27,6 +29,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tn.dungeon.inventaire.security.SessionValidationFilter;
 
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -69,6 +73,7 @@ public class SecurityConfig {
 
     /** Décodeur Auth0 : clés publiques récupérées depuis l'émetteur (JWKS, RS256). */
     @Bean
+    @Profile("!dev")
     JwtDecoder auth0JwtDecoder(OAuth2ResourceServerProperties rs) {
         String issuer = rs.getJwt().getIssuerUri();
         NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(issuer);
@@ -76,6 +81,21 @@ public class SecurityConfig {
                 JwtValidators.createDefaultWithIssuer(issuer),
                 new AudienceValidator(props.audience()));
         decoder.setJwtValidator(validator);
+        return decoder;
+    }
+
+    /** Décodeur du profil "dev" : jetons HS256 signés par le frontend local. */
+    @Bean
+    @Profile("dev")
+    JwtDecoder devJwtDecoder() {
+        if (props.devJwtSecret() == null || props.devJwtSecret().length() < 32) {
+            throw new IllegalStateException("app.security.dev-jwt-secret doit contenir au moins 32 caractères");
+        }
+        var key = new SecretKeySpec(props.devJwtSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(props.devIssuer()),
+                new AudienceValidator(props.audience())));
         return decoder;
     }
 

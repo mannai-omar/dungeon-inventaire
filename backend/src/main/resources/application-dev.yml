@@ -1,0 +1,11 @@
+# Profil "dev" : exécution locale sans tenant Auth0.
+# Le frontend (AUTH_MODE=dev) signe des JWT HS256 avec le même secret partagé.
+# NE JAMAIS activer ce profil en production.
+app:
+  security:
+    dev-jwt-secret: ${DEV_JWT_SECRET:dev-secret-change-me-at-least-32-characters-long}
+    dev-issuer: dungeon-dev
+
+logging:
+  level:
+    tn.dungeon.inventaire: DEBUG
