@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Database } from "lucide-react";
+import { Database, Plus } from "lucide-react";
 
 import { DatacenterStatusBadge } from "@/components/common/status-badge";
 import { SearchInput, matchesQuery } from "@/components/common/search-input";
@@ -11,15 +11,23 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
 import type { Datacenter } from "@/lib/types/inventory";
+import { DatacenterFormDialog } from "./datacenter-form-dialog";
 import { LazyLocationMap } from "./location-map-lazy";
 
 export function DatacentersView({ datacenters }: { datacenters: Datacenter[] }) {
   const [query, setQuery] = useState("");
+  const [creating, setCreating] = useState(false);
   const list = datacenters.filter((d) => matchesQuery(query, d.name, d.address));
 
   return (
     <>
-      <PageHeader icon={Database} title="Centres de données" />
+      <PageHeader icon={Database} title="Centres de données">
+        <Button onClick={() => setCreating(true)}>
+          <Plus />
+          Ajouter
+        </Button>
+      </PageHeader>
+      <DatacenterFormDialog open={creating} onOpenChange={setCreating} />
 
       <div className="my-4 flex items-center gap-3">
         <SearchInput value={query} onChange={setQuery} placeholder="Rechercher un centre de données…" className="w-[320px]" />
