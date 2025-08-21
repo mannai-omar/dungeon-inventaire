@@ -14,6 +14,8 @@ interface Options<F extends FieldValues> {
   success: string;
   /** Formulaire où afficher les erreurs de champ renvoyées par l'API (409 / 400). */
   form?: { setError: UseFormSetError<F> };
+  /** Rafraîchir les données de la page (désactivé si l'on navigue ensuite ailleurs). */
+  refresh?: boolean;
 }
 
 /**
@@ -28,7 +30,7 @@ export function useApiMutation() {
       try {
         const data = await action();
         toast.success(options.success);
-        router.refresh();
+        if (options.refresh !== false) router.refresh();
         return { ok: true, data };
       } catch (e) {
         const fieldErrors = e instanceof ApiError ? Object.entries(e.fieldErrors) : [];
