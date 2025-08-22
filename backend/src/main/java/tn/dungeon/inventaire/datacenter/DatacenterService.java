@@ -9,26 +9,31 @@ import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.datacenter.dto.DatacenterDtos.DatacenterRequest;
 import tn.dungeon.inventaire.datacenter.dto.DatacenterDtos.DatacenterResponse;
+import tn.dungeon.inventaire.rack.RackRepository;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class DatacenterService {
 
     private final DatacenterRepository repository;
+    private final RackRepository rackRepository;
 
     @Transactional(readOnly = true)
     public List<DatacenterResponse> list(String q) {
+        Map<Long, Long> racks = rackRepository.countByDatacenter();
         return repository.findAll(Sort.by("name")).stream()
                 .filter(d -> matches(d, q))
-                .map(DatacenterResponse::from)
+                .map(d -> DatacenterResponse.from(d, racks.getOrDefault(d.getId(), 0L)))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public DatacenterResponse get(Long id) {
-        return DatacenterResponse.from(find(id));
+        Datacenter d = find(id);
+        return DatacenterResponse.from(d, rackRepository.countByDatacenterId(id));
     }
 
     @Transactional
@@ -39,7 +44,7 @@ public class DatacenterService {
         Datacenter d = new Datacenter();
         apply(d, req);
         repository.save(d);
-        return DatacenterResponse.from(d);
+        return DatacenterResponse.from(d, 0);
     }
 
     @Transactional
@@ -49,12 +54,18 @@ public class DatacenterService {
             throw new BusinessRuleException("name", "Un datacenter porte déjà ce nom.");
         }
         apply(d, req);
-        return DatacenterResponse.from(d);
+        return DatacenterResponse.from(d, rackRepository.countByDatacenterId(id));
     }
 
+    /** Un datacenter ne peut être supprimé que s'il ne contient plus d'armoire. */
     @Transactional
     public void delete(Long id) {
-        repository.delete(find(id));
+        Datacenter d = find(id);
+        long racks = rackRepository.countByDatacenterId(id);
+        if (racks > 0) {
+            throw new BusinessRuleException("Impossible : %s contient encore %d armoire(s).".formatted(d.getName(), racks));
+        }
+        repository.delete(d);
     }
 
     Datacenter find(Long id) {
