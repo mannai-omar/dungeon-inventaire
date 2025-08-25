@@ -61,6 +61,7 @@ export default async function DatacenterDetailPage({ params }: { params: { id: s
             <Field label="Latitude">{datacenter.latitude}</Field>
             <Field label="Longitude">{datacenter.longitude}</Field>
             <Field label="Capacité">{datacenter.serverCapacity.toLocaleString("fr-FR")} serveurs</Field>
+            <Field label="Armoires">{datacenter.rackCount}</Field>
           </dl>
         </Card>
         <Card className="relative h-[320px] p-2.5 lg:w-[46%]">

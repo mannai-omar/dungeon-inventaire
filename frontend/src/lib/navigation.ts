@@ -1,4 +1,4 @@
-import { Database, User, type LucideIcon } from "lucide-react";
+import { Database, Server, User, type LucideIcon } from "lucide-react";
 
 export interface NavLink {
   href: string;
@@ -18,7 +18,10 @@ export interface NavGroup {
 export const NAVIGATION: NavGroup[] = [
   {
     label: "Plateforme",
-    links: [{ href: "/datacenters", label: "Centres de données", icon: Database }],
+    links: [
+      { href: "/datacenters", label: "Centres de données", icon: Database },
+      { href: "/racks", label: "Armoires", icon: Server },
+    ],
   },
   {
     label: "Sécurité",
