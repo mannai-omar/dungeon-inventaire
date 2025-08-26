@@ -32,3 +32,6 @@ export const DATACENTER_STATUS_LABELS: Record<DatacenterStatus, string> = {
   ACTIF: "Actif",
   INACTIF: "Inactif",
 };
+
+/** États proposés pour une armoire. */
+export const RACK_STATES: OperationalState[] = ["EN_SERVICE", "EN_MAINTENANCE", "HORS_SERVICE"];

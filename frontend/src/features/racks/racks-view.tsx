@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Gauge, LayoutGrid, Server } from "lucide-react";
+import { CheckCircle2, Gauge, LayoutGrid, Plus, Server } from "lucide-react";
 
 import { FilterSelect } from "@/components/common/filter-select";
 import { SearchInput, matchesQuery } from "@/components/common/search-input";
 import { StatRow } from "@/components/common/stat-card";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { STATE_LABELS } from "@/lib/labels";
-import type { Datacenter, OperationalState, Rack, RackStats } from "@/lib/types/inventory";
+import { RACK_STATES, STATE_LABELS } from "@/lib/labels";
+import { nextRackReference } from "@/lib/schemas/rack";
+import type { Datacenter, Rack, RackStats } from "@/lib/types/inventory";
+import { RackFormDialog } from "./rack-form-dialog";
 import { RackTable } from "./rack-table";
-
-export const RACK_STATES: OperationalState[] = ["EN_SERVICE", "EN_MAINTENANCE", "HORS_SERVICE"];
 
 interface Props {
   racks: Rack[];
@@ -24,6 +25,7 @@ export function RacksView({ racks, stats, datacenters }: Props) {
   const [query, setQuery] = useState("");
   const [datacenterId, setDatacenterId] = useState("");
   const [state, setState] = useState("");
+  const [creating, setCreating] = useState(false);
 
   const list = racks.filter(
     (r) =>
@@ -34,7 +36,13 @@ export function RacksView({ racks, stats, datacenters }: Props) {
 
   return (
     <>
-      <PageHeader icon={Server} title="Armoires" />
+      <PageHeader icon={Server} title="Armoires">
+        <Button onClick={() => setCreating(true)}>
+          <Plus />
+          Ajouter une armoire
+        </Button>
+      </PageHeader>
+      <RackFormDialog open={creating} onOpenChange={setCreating} datacenters={datacenters} suggestedReference={nextRackReference(racks)} />
 
       <StatRow
         stats={[
@@ -66,7 +74,7 @@ export function RacksView({ racks, stats, datacenters }: Props) {
             {list.length} armoire{list.length > 1 ? "s" : ""}
           </span>
         </div>
-        <RackTable racks={list} />
+        <RackTable racks={list} datacenters={datacenters} />
       </Card>
     </>
   );
