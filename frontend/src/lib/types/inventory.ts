@@ -21,5 +21,33 @@ export interface Datacenter {
   latitude: number;
   longitude: number;
   status: DatacenterStatus;
+  rackCount: number;
   createdAt: string;
+}
+
+export interface Rack {
+  id: number;
+  reference: string;
+  datacenterId: number;
+  datacenterName: string;
+  capacityUnits: number;
+  maxTemperature: number;
+  state: OperationalState;
+  usedUnits: number;
+}
+
+export interface RackStats {
+  totalRacks: number;
+  usedUnits: number;
+  freeUnits: number;
+  occupancyRate: number;
+}
+
+export interface RackUnit {
+  id: number;
+  rackId: number;
+  position: number;
+  reference: string;
+  description: string;
+  installedOn: string;
 }

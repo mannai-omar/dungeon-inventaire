@@ -9,9 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { DatacenterActions } from "@/features/datacenters/datacenter-actions";
 import { LazyLocationMap } from "@/features/datacenters/location-map-lazy";
+import { DatacenterRacksCard } from "@/features/racks/datacenter-racks-card";
 import { apiGet } from "@/lib/api/server";
 import { formatDate } from "@/lib/format";
-import type { Datacenter } from "@/lib/types/inventory";
+import type { Datacenter, Rack } from "@/lib/types/inventory";
 
 export const metadata: Metadata = { title: "Centre de données" };
 
@@ -25,7 +26,12 @@ function Field({ label, children, wide }: { label: string; children: React.React
 }
 
 export default async function DatacenterDetailPage({ params }: { params: { id: string } }) {
-  const datacenter = await apiGet<Datacenter>(`/api/datacenters/${encodeURIComponent(params.id)}`);
+  const id = encodeURIComponent(params.id);
+  const [datacenter, racks, datacenters] = await Promise.all([
+    apiGet<Datacenter>(`/api/datacenters/${id}`),
+    apiGet<Rack[]>("/api/racks"),
+    apiGet<Datacenter[]>("/api/datacenters"),
+  ]);
 
   return (
     <PageContainer>
@@ -61,6 +67,7 @@ export default async function DatacenterDetailPage({ params }: { params: { id: s
             <Field label="Latitude">{datacenter.latitude}</Field>
             <Field label="Longitude">{datacenter.longitude}</Field>
             <Field label="Capacité">{datacenter.serverCapacity.toLocaleString("fr-FR")} serveurs</Field>
+            <Field label="Armoires">{datacenter.rackCount}</Field>
           </dl>
         </Card>
         <Card className="relative h-[320px] p-2.5 lg:w-[46%]">
@@ -71,6 +78,13 @@ export default async function DatacenterDetailPage({ params }: { params: { id: s
           </Badge>
         </Card>
       </div>
+
+      <DatacenterRacksCard
+        datacenter={datacenter}
+        racks={racks.filter((r) => r.datacenterId === datacenter.id)}
+        allRacks={racks}
+        datacenters={datacenters}
+      />
     </PageContainer>
   );
 }

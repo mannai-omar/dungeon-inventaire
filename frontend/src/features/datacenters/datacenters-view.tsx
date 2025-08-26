@@ -51,6 +51,8 @@ export function DatacentersView({ datacenters }: { datacenters: Datacenter[] }) 
                 <span className="text-muted-foreground">Adresse :</span> {d.address}
                 <br />
                 <span className="text-muted-foreground">Capacité :</span> {d.serverCapacity.toLocaleString("fr-FR")} serveurs
+                <br />
+                <span className="text-muted-foreground">Armoires :</span> {d.rackCount}
               </div>
               <div className="h-40">
                 <LazyLocationMap latitude={d.latitude} longitude={d.longitude} zoom={13} />

@@ -34,11 +34,11 @@ public final class DatacenterDtos {
     public record DatacenterResponse(Long id, String name, String address, String technicalContact,
                                      int serverCapacity, String description, LocalDate openedOn,
                                      double latitude, double longitude, DatacenterStatus status,
-                                     Instant createdAt) {
-        public static DatacenterResponse from(Datacenter d) {
+                                     long rackCount, Instant createdAt) {
+        public static DatacenterResponse from(Datacenter d, long rackCount) {
             return new DatacenterResponse(d.getId(), d.getName(), d.getAddress(), d.getTechnicalContact(),
                     d.getServerCapacity(), d.getDescription(), d.getOpenedOn(), d.getLatitude(), d.getLongitude(),
-                    d.getStatus(), d.getCreatedAt());
+                    d.getStatus(), rackCount, d.getCreatedAt());
         }
     }
 }
