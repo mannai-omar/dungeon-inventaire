@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { unitReference } from "@/lib/format";
 import type { Rack, RackUnit } from "@/lib/types/inventory";
 import { UNIT_COLORS } from "./rack-geometry";
+import { RackStatsCard } from "./rack-stats-card";
+import { UnitDetailPanel } from "./unit-detail-panel";
+import { UnitListPanel } from "./unit-list-panel";
 
 /** Three.js n'est chargé que dans le navigateur. */
 const RackScene = dynamic(() => import("./rack-scene"), {
@@ -75,6 +78,8 @@ export function RackViewer({ rack, units }: Props) {
           {selected && <Button onClick={() => setFocus(selected)}>Zoom sur {unitReference(selected)}</Button>}
         </div>
 
+        <RackStatsCard rack={rack} used={units.length} />
+
         <div className="absolute bottom-[58px] right-4 rounded-[10px] bg-white/90 px-2.5 py-1.5 text-[11.5px] text-muted-foreground">
           Glisser : rotation · Molette : zoom · Clic : sélection
         </div>
@@ -92,6 +97,19 @@ export function RackViewer({ rack, units }: Props) {
           ))}
         </div>
       </div>
+
+      <aside className="w-[340px] shrink-0 overflow-auto border-l bg-white p-[18px]">
+        {selected ? (
+          <UnitDetailPanel
+            position={selected}
+            unit={units.find((u) => u.position === selected)}
+            capacity={rack.capacityUnits}
+            onClose={() => select(null)}
+          />
+        ) : (
+          <UnitListPanel units={units} onSelect={select} />
+        )}
+      </aside>
     </div>
   );
 }
