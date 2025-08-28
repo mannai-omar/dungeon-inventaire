@@ -43,3 +43,8 @@ export function formatRelative(value: string | Date): string {
   if (diff < 86400) return rtf.format(-Math.floor(diff / 3600), "hour");
   return rtf.format(-Math.floor(diff / 86400), "day");
 }
+
+/** Référence lisible d'une unité : position 3 → « U003 » (identique au backend). */
+export function unitReference(position: number): string {
+  return `U${String(position).padStart(3, "0")}`;
+}
