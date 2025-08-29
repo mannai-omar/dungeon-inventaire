@@ -11,7 +11,7 @@ selon la méthode Scrum en quatre sprints.
 | Sprint | Contenu | Statut |
 |---|---|---|
 | Sprint 0 | Authentification SSO (Auth0 : Google, GitHub), sessions, profil | ✅ |
-| Sprint 1 | Datacenters (carte) et armoires (vue 3D) | ⏳ |
+| Sprint 1 | Datacenters (carte) et armoires (vue 3D) | ✅ |
 | Sprint 2 | Unités et équipements (serveurs, baies, disques, réseau) | ⏳ |
 | Sprint 3 | Journal d'audit | ⏳ |
 
@@ -34,13 +34,22 @@ flowchart LR
 - Une **session applicative** est ouverte au retour d'Auth0 (`POST /api/auth/sessions`) ; elle est
   révocable depuis la page Profil (en-tête `X-Session-Id` vérifié à chaque requête).
 
+## Fonctionnalités
+
+- **Centres de données** : liste avec recherche, carte de localisation (coordonnées GPS), fiche détaillée,
+  création / modification / suppression (refusée tant que le site contient des armoires).
+- **Armoires** : liste filtrable (centre de données, état) avec taux d'occupation, formulaires, et
+  **vue 3D interactive** de 42 unités (rotation, zoom, clic) : bleu = occupée, gris = libre,
+  jaune = aperçu, orange = sélection.
+
 Voir aussi [docs/specification.md](docs/specification.md) et [docs/conception.md](docs/conception.md).
 
 ## Stack
 
 | Couche | Technologies |
 |---|---|
-| Frontend | Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui |
+| Frontend | Next.js 14 (App Router), TypeScript, Tailwind CSS, shadcn/ui, React Hook Form + Zod |
+| Visualisation | Three.js (React Three Fiber), Leaflet / OpenStreetMap |
 | Backend | Java 21, Spring Boot 3, Spring Security (OAuth2 Resource Server), Spring Data JPA |
 | Données | PostgreSQL, Flyway |
 | Identité | Auth0 (SSO, OAuth 2.0, OpenID Connect, JWT) |
@@ -67,7 +76,8 @@ npm install
 npm run dev                      # http://localhost:3000
 ```
 
-En mode `dev`, la page de connexion propose des comptes de démonstration. Le secret `DEV_JWT_SECRET`
+En mode `dev`, la page de connexion propose des comptes de démonstration et Flyway charge des données
+de démonstration (`backend/src/main/resources/db/demo`). Le secret `DEV_JWT_SECRET`
 doit être identique côté frontend et backend (`app.security.dev-jwt-secret`).
 **Ne jamais utiliser ce mode en production.**
 

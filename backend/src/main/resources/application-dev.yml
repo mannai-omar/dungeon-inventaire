@@ -9,3 +9,8 @@ app:
 logging:
   level:
     tn.dungeon.inventaire: DEBUG
+
+spring:
+  flyway:
+    # Ajoute les données de démonstration (centres de données, armoires, équipements…)
+    locations: classpath:db/migration,classpath:db/demo
