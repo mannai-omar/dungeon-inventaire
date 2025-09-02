@@ -3,15 +3,19 @@
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { Plus, RotateCcw } from "lucide-react";
 
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { SetBreadcrumb } from "@/components/layout/breadcrumbs";
 import { Button } from "@/components/ui/button";
+import { useApiMutation } from "@/hooks/use-api-mutation";
+import { api } from "@/lib/api/client";
 import { unitReference } from "@/lib/format";
 import type { Rack, RackUnit } from "@/lib/types/inventory";
 import { UNIT_COLORS } from "./rack-geometry";
 import { RackStatsCard } from "./rack-stats-card";
 import { UnitDetailPanel } from "./unit-detail-panel";
+import { UnitFormDialog } from "./unit-form-dialog";
 import { UnitListPanel } from "./unit-list-panel";
 
 /** Three.js n'est chargé que dans le navigateur. */
@@ -25,15 +29,21 @@ interface Props {
   units: RackUnit[];
 }
 
-/** Vue 3D interactive d'une armoire : rotation, zoom et sélection d'une unité. */
+type UnitForm = { open: false } | { open: true; unit?: RackUnit; position?: number | null };
+
+/** Vue 3D interactive d'une armoire : rotation, zoom, sélection et gestion des unités. */
 export function RackViewer({ rack, units }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const mutate = useApiMutation();
   const initial = Number(searchParams.get("unit")) || null;
 
   const [selected, setSelected] = useState<number | null>(initial);
   const [focus, setFocus] = useState<number | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [preview, setPreview] = useState<number | null>(null);
+  const [unitForm, setUnitForm] = useState<UnitForm>({ open: false });
+  const [deleting, setDeleting] = useState<RackUnit | null>(null);
 
   const select = useCallback(
     (position: number | null) => {
@@ -50,6 +60,11 @@ export function RackViewer({ rack, units }: Props) {
     setResetKey((k) => k + 1);
   };
 
+  async function deleteUnit(unit: RackUnit) {
+    const result = await mutate(() => api.delete(`/units/${unit.id}`), { success: `Unité ${unit.reference} supprimée` });
+    if (result.ok) select(null);
+  }
+
   return (
     <div className="absolute inset-0 flex">
       <SetBreadcrumb
@@ -64,7 +79,7 @@ export function RackViewer({ rack, units }: Props) {
         <RackScene
           occupied={units.map((u) => u.position)}
           selected={selected}
-          preview={null}
+          preview={preview}
           focus={focus}
           resetKey={resetKey}
           onSelect={(p) => select(p === selected ? null : p)}
@@ -76,6 +91,10 @@ export function RackViewer({ rack, units }: Props) {
             Vue globale
           </Button>
           {selected && <Button onClick={() => setFocus(selected)}>Zoom sur {unitReference(selected)}</Button>}
+          <Button variant="brand" onClick={() => setUnitForm({ open: true })}>
+            <Plus />
+            Ajouter une unité
+          </Button>
         </div>
 
         <RackStatsCard rack={rack} used={units.length} />
@@ -105,11 +124,41 @@ export function RackViewer({ rack, units }: Props) {
             unit={units.find((u) => u.position === selected)}
             capacity={rack.capacityUnits}
             onClose={() => select(null)}
+            onEdit={(unit) => setUnitForm({ open: true, unit })}
+            onDelete={setDeleting}
+            onCreateHere={(position) => setUnitForm({ open: true, position })}
           />
         ) : (
           <UnitListPanel units={units} onSelect={select} />
         )}
       </aside>
+
+      <UnitFormDialog
+        open={unitForm.open}
+        onOpenChange={(open) => !open && setUnitForm({ open: false })}
+        rack={rack}
+        units={units}
+        unit={unitForm.open ? unitForm.unit : undefined}
+        initialPosition={unitForm.open ? unitForm.position : undefined}
+        onPreview={setPreview}
+        onSaved={select}
+      />
+
+      {deleting && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && setDeleting(null)}
+          title={`Supprimer l'unité ${deleting.reference} ?`}
+          description={
+            <>
+              Êtes-vous sûr de vouloir supprimer l&apos;unité <b>{deleting.reference}</b> de l&apos;armoire {rack.reference} ? L&apos;unité
+              redeviendra libre (grise) dans la vue 3D.
+            </>
+          }
+          confirmLabel="Supprimer"
+          onConfirm={() => deleteUnit(deleting)}
+        />
+      )}
     </div>
   );
 }
