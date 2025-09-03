@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.dungeon.inventaire.unit.dto.UnitDtos.UnitRequest;
@@ -25,10 +26,11 @@ public class UnitController {
 
     private final UnitService service;
 
-    @Operation(summary = "Unités d'une armoire")
+    @Operation(summary = "Unités d'une armoire (available=true : unités sans équipement)")
     @GetMapping("/api/racks/{rackId}/units")
-    public List<UnitResponse> list(@PathVariable Long rackId) {
-        return service.listByRack(rackId);
+    public List<UnitResponse> list(@PathVariable Long rackId,
+                                   @RequestParam(defaultValue = "false") boolean available) {
+        return service.listByRack(rackId, available);
     }
 
     @Operation(summary = "Créer une unité dans une armoire")
@@ -44,7 +46,7 @@ public class UnitController {
         return service.update(id, request);
     }
 
-    @Operation(summary = "Supprimer une unité")
+    @Operation(summary = "Supprimer une unité (l'équipement est détaché)")
     @DeleteMapping("/api/units/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
