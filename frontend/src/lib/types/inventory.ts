@@ -51,3 +51,33 @@ export interface RackUnit {
   description: string;
   installedOn: string;
 }
+
+export type EquipmentKind = "SERVER" | "STORAGE_BAY" | "NETWORK";
+
+/** Emplacement physique d'un équipement : datacenter › armoire › unité. */
+export interface EquipmentLocation {
+  datacenterId: number;
+  datacenterName: string;
+  rackId: number;
+  rackReference: string;
+  unitId: number;
+  unitPosition: number;
+  unitReference: string;
+}
+
+export interface Server {
+  id: number;
+  name: string;
+  ipAddress: string;
+  operatingSystem: string;
+  cpuCores: number;
+  ramGb: number;
+  state: OperationalState;
+  brand: string;
+  model: string;
+  purchaseDate?: string;
+  warrantyEndDate?: string;
+  attached: boolean;
+  assignedAt?: string;
+  location?: EquipmentLocation;
+}
