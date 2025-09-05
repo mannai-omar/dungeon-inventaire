@@ -9,6 +9,7 @@ import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.datacenter.Datacenter;
 import tn.dungeon.inventaire.datacenter.DatacenterRepository;
+import tn.dungeon.inventaire.equipment.EquipmentRepository;
 import tn.dungeon.inventaire.rack.dto.RackDtos.RackRequest;
 import tn.dungeon.inventaire.rack.dto.RackDtos.RackResponse;
 import tn.dungeon.inventaire.rack.dto.RackDtos.RackStatsResponse;
@@ -24,6 +25,7 @@ public class RackService {
     private final RackRepository repository;
     private final DatacenterRepository datacenterRepository;
     private final RackUnitRepository unitRepository;
+    private final EquipmentRepository equipmentRepository;
 
     @Transactional(readOnly = true)
     public List<RackResponse> list(Long datacenterId, OperationalState state, String q) {
@@ -72,10 +74,11 @@ public class RackService {
         return RackResponse.from(r, unitRepository.countByRackId(id));
     }
 
-    /** Supprime l'armoire et ses unités. */
+    /** Supprime l'armoire et ses unités ; les équipements installés sont détachés (non supprimés). */
     @Transactional
     public void delete(Long id) {
         Rack r = find(id);
+        equipmentRepository.detachAllFromRack(id);
         unitRepository.deleteAllByRackId(id);
         repository.delete(r);
     }

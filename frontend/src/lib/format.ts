@@ -48,3 +48,8 @@ export function formatRelative(value: string | Date): string {
 export function unitReference(position: number): string {
   return `U${String(position).padStart(3, "0")}`;
 }
+
+/** Libellé d'emplacement court : « ARM-12 · U003 ». */
+export function locationLabel(location: { rackReference: string; unitReference: string }): string {
+  return `${location.rackReference} · ${location.unitReference}`;
+}

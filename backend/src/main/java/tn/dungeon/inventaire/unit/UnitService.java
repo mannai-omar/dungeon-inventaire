@@ -5,26 +5,40 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
+import tn.dungeon.inventaire.equipment.Equipment;
+import tn.dungeon.inventaire.equipment.EquipmentRepository;
+import tn.dungeon.inventaire.equipment.dto.EquipmentSummary;
 import tn.dungeon.inventaire.rack.Rack;
 import tn.dungeon.inventaire.rack.RackService;
 import tn.dungeon.inventaire.unit.dto.UnitDtos.UnitRequest;
 import tn.dungeon.inventaire.unit.dto.UnitDtos.UnitResponse;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-/** Gestion des unités d'une armoire. */
+/** Gestion des unités d'une armoire et de l'équipement qu'elles accueillent. */
 @Service
 @RequiredArgsConstructor
 public class UnitService {
 
     private final RackUnitRepository repository;
     private final RackService rackService;
+    private final EquipmentRepository equipmentRepository;
 
-    /** Unités d'une armoire, de la position la plus haute à la plus basse. */
+    /** Unités d'une armoire, de la position la plus haute à la plus basse, avec leur équipement. */
     @Transactional(readOnly = true)
-    public List<UnitResponse> listByRack(Long rackId) {
+    public List<UnitResponse> listByRack(Long rackId, boolean availableOnly) {
         rackService.find(rackId);
-        return repository.findByRackIdOrderByPositionDesc(rackId).stream().map(UnitResponse::from).toList();
+        List<RackUnit> units = repository.findByRackIdOrderByPositionDesc(rackId);
+        Map<Long, Equipment> byUnit = equipmentRepository
+                .findByUnitIdIn(units.stream().map(RackUnit::getId).toList()).stream()
+                .collect(Collectors.toMap(e -> e.getUnit().getId(), Function.identity()));
+        return units.stream()
+                .filter(u -> !availableOnly || !byUnit.containsKey(u.getId()))
+                .map(u -> UnitResponse.from(u, byUnit.containsKey(u.getId()) ? EquipmentSummary.from(byUnit.get(u.getId())) : null))
+                .toList();
     }
 
     @Transactional
@@ -40,7 +54,7 @@ public class UnitService {
         u.setDescription(req.description().trim());
         u.setInstalledOn(req.installedOn());
         repository.save(u);
-        return UnitResponse.from(u);
+        return UnitResponse.from(u, null);
     }
 
     @Transactional
@@ -53,12 +67,15 @@ public class UnitService {
         u.setPosition(req.position());
         u.setDescription(req.description().trim());
         u.setInstalledOn(req.installedOn());
-        return UnitResponse.from(u);
+        return UnitResponse.from(u, equipmentRepository.findByUnitId(id).map(EquipmentSummary::from).orElse(null));
     }
 
+    /** Supprime l'unité ; l'équipement éventuellement installé est détaché. */
     @Transactional
     public void delete(Long id) {
-        repository.delete(find(id));
+        RackUnit u = find(id);
+        equipmentRepository.findByUnitId(id).ifPresent(Equipment::detach);
+        repository.delete(u);
     }
 
     public RackUnit find(Long id) {
