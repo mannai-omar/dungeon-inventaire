@@ -1,9 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowLeft, Pencil, Plus, Trash2, X } from "lucide-react";
 
+import { StateBadge } from "@/components/common/status-badge";
+
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { formatDate, unitReference } from "@/lib/format";
+import { EQUIPMENT_KIND_LABELS } from "@/lib/labels";
 import type { RackUnit } from "@/lib/types/inventory";
 
 interface Props {
@@ -74,6 +79,33 @@ export function UnitDetailPanel({ position, unit, capacity, onClose, onEdit, onD
       <div className="text-[12.5px]">
         Position <b>{unit.position}</b> / {capacity} · Hauteur 1U
       </div>
+      <PanelSection>ÉQUIPEMENT INSTALLÉ</PanelSection>
+      {unit.equipment ? (
+        <Card className="p-3">
+          <div className="flex items-center gap-2">
+            <b>{unit.equipment.reference}</b>
+            <span className="ml-auto">
+              <StateBadge state={unit.equipment.state} />
+            </span>
+          </div>
+          <div className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+            {EQUIPMENT_KIND_LABELS[unit.equipment.kind]} · {unit.equipment.brand}
+            {unit.equipment.specs && (
+              <>
+                <br />
+                {unit.equipment.specs}
+              </>
+            )}
+          </div>
+        </Card>
+      ) : (
+        <p className="text-muted-foreground">
+          Aucun équipement.{" "}
+          <Link href="/equipments/servers" className="font-medium text-primary underline">
+            Affecter un serveur
+          </Link>
+        </p>
+      )}
 
       <Button variant="outline" className="mt-5 w-full" onClick={onClose}>
         <ArrowLeft />

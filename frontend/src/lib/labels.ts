@@ -1,5 +1,5 @@
 import type { BadgeVariant } from "@/components/ui/badge";
-import type { DatacenterStatus, OperationalState } from "@/lib/types/inventory";
+import type { DatacenterStatus, EquipmentKind, OperationalState } from "@/lib/types/inventory";
 
 /** Libellés français des états opérationnels. */
 export const STATE_LABELS: Record<OperationalState, string> = {
@@ -35,3 +35,9 @@ export const DATACENTER_STATUS_LABELS: Record<DatacenterStatus, string> = {
 
 /** États proposés pour une armoire. */
 export const RACK_STATES: OperationalState[] = ["EN_SERVICE", "EN_MAINTENANCE", "HORS_SERVICE"];
+
+export const EQUIPMENT_KIND_LABELS: Record<EquipmentKind, string> = {
+  SERVER: "Serveur",
+  STORAGE_BAY: "Baie de stockage",
+  NETWORK: "Équipement réseau",
+};

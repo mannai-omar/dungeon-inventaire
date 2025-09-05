@@ -151,8 +151,13 @@ export function RackViewer({ rack, units }: Props) {
           title={`Supprimer l'unité ${deleting.reference} ?`}
           description={
             <>
-              Êtes-vous sûr de vouloir supprimer l&apos;unité <b>{deleting.reference}</b> de l&apos;armoire {rack.reference} ? L&apos;unité
-              redeviendra libre (grise) dans la vue 3D.
+              Êtes-vous sûr de vouloir supprimer l&apos;unité <b>{deleting.reference}</b> de l&apos;armoire {rack.reference} ?{" "}
+              {deleting.equipment && (
+                <>
+                  L&apos;équipement <b>{deleting.equipment.reference}</b> sera détaché.{" "}
+                </>
+              )}
+              L&apos;unité redeviendra libre (grise) dans la vue 3D.
             </>
           }
           confirmLabel="Supprimer"

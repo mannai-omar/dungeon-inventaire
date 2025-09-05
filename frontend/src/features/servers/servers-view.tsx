@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CheckCircle2, Clock, Plus, Server as ServerIcon, TriangleAlert } from "lucide-react";
+import { CheckCircle2, Clock, MapPin, Plus, Server as ServerIcon, TriangleAlert } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { FilterSelect } from "@/components/common/filter-select";
@@ -21,15 +21,25 @@ import { useSort } from "@/hooks/use-sort";
 import { api } from "@/lib/api/client";
 import { locationLabel } from "@/lib/format";
 import { ALL_STATES, STATE_LABELS } from "@/lib/labels";
-import type { Server } from "@/lib/types/inventory";
+import type { Datacenter, Rack, Server } from "@/lib/types/inventory";
+import { AssignDialog } from "@/features/equipments/assign-dialog";
+import { AssignmentDetailDialog } from "./assignment-detail-dialog";
 import { ServerFormDialog } from "./server-form-dialog";
 
-export function ServersView({ servers }: { servers: Server[] }) {
+interface Props {
+  servers: Server[];
+  datacenters: Datacenter[];
+  racks: Rack[];
+}
+
+export function ServersView({ servers, datacenters, racks }: Props) {
   const mutate = useApiMutation();
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
   const [form, setForm] = useState<{ open: boolean; server?: Server }>({ open: false });
   const [deleting, setDeleting] = useState<Server | null>(null);
+  const [assigning, setAssigning] = useState<Server | null>(null);
+  const [assignment, setAssignment] = useState<Server | null>(null);
 
   const filtered = servers.filter((s) => matchesQuery(query, s.name, s.ipAddress, s.operatingSystem) && (!state || s.state === state));
   const { sorted, sort, toggle } = useSort(filtered, "name");
@@ -105,7 +115,19 @@ export function ServersView({ servers }: { servers: Server[] }) {
                 </TableCell>
                 <TableCell>{s.brand}</TableCell>
                 <TableCell className="text-right">
-                  <RowActions onEdit={() => setForm({ open: true, server: s })} onDelete={() => setDeleting(s)} />
+                  <RowActions onEdit={() => setForm({ open: true, server: s })} onDelete={() => setDeleting(s)}>
+                    {s.location ? (
+                      <Button variant="outline" size="sm" onClick={() => setAssignment(s)}>
+                        <MapPin />
+                        Affectation
+                      </Button>
+                    ) : (
+                      <Button size="sm" onClick={() => setAssigning(s)}>
+                        <MapPin />
+                        Affecter
+                      </Button>
+                    )}
+                  </RowActions>
                 </TableCell>
               </TableRow>
             ))}
@@ -114,6 +136,18 @@ export function ServersView({ servers }: { servers: Server[] }) {
         {sorted.length === 0 && <p className="py-6 text-center text-muted-foreground">Aucun serveur ne correspond aux filtres.</p>}
       </Card>
 
+      {assigning && (
+        <AssignDialog
+          open
+          onOpenChange={(open) => !open && setAssigning(null)}
+          equipmentId={assigning.id}
+          label={`serveur ${assigning.name}`}
+          specs={`${assigning.ipAddress} · ${assigning.operatingSystem} · ${assigning.cpuCores} cœurs · ${assigning.ramGb} Go`}
+          datacenters={datacenters}
+          racks={racks}
+        />
+      )}
+      <AssignmentDetailDialog server={assignment} onOpenChange={(open) => !open && setAssignment(null)} />
       <ServerFormDialog open={form.open} onOpenChange={(open) => setForm(open ? form : { open: false })} server={form.server} />
       {deleting && (
         <ConfirmDialog

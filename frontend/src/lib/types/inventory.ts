@@ -50,9 +50,21 @@ export interface RackUnit {
   reference: string;
   description: string;
   installedOn: string;
+  /** Équipement installé dans l'unité, le cas échéant. */
+  equipment?: EquipmentSummary | null;
 }
 
 export type EquipmentKind = "SERVER" | "STORAGE_BAY" | "NETWORK";
+
+/** Résumé de l'équipement installé dans une unité. */
+export interface EquipmentSummary {
+  id: number;
+  kind: EquipmentKind;
+  reference: string;
+  state: OperationalState;
+  brand: string;
+  specs?: string;
+}
 
 /** Emplacement physique d'un équipement : datacenter › armoire › unité. */
 export interface EquipmentLocation {
