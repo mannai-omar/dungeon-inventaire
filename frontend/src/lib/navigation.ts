@@ -25,7 +25,11 @@ export const NAVIGATION: NavGroup[] = [
         href: "/equipments",
         label: "Équipements",
         icon: Box,
-        children: [{ href: "/equipments/servers", label: "Serveurs" }],
+        children: [
+          { href: "/equipments/servers", label: "Serveurs" },
+          { href: "/equipments/storage-bays", label: "Baies de stockage" },
+          { href: "/equipments/disks", label: "Disques" },
+        ],
       },
     ],
   },

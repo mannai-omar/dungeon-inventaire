@@ -1,5 +1,5 @@
 import type { BadgeVariant } from "@/components/ui/badge";
-import type { DatacenterStatus, EquipmentKind, OperationalState } from "@/lib/types/inventory";
+import type { BayType, DatacenterStatus, DiskType, EquipmentKind, OperationalState, RaidLevel } from "@/lib/types/inventory";
 
 /** Libellés français des états opérationnels. */
 export const STATE_LABELS: Record<OperationalState, string> = {
@@ -41,3 +41,11 @@ export const EQUIPMENT_KIND_LABELS: Record<EquipmentKind, string> = {
   STORAGE_BAY: "Baie de stockage",
   NETWORK: "Équipement réseau",
 };
+
+export const RAID_LEVELS: RaidLevel[] = ["RAID_0", "RAID_1", "RAID_5", "RAID_6", "RAID_10"];
+export const raidLabel = (level: RaidLevel) => level.replace("_", " ");
+
+export const BAY_TYPES: BayType[] = ["SAN", "NAS", "DAS"];
+
+export const DISK_TYPES: DiskType[] = ["SSD", "HDD", "HYBRIDE"];
+export const DISK_TYPE_LABELS: Record<DiskType, string> = { SSD: "SSD", HDD: "HDD", HYBRIDE: "Hybride" };

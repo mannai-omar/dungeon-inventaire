@@ -93,3 +93,38 @@ export interface Server {
   assignedAt?: string;
   location?: EquipmentLocation;
 }
+
+export type BayType = "SAN" | "NAS" | "DAS";
+export type RaidLevel = "RAID_0" | "RAID_1" | "RAID_5" | "RAID_6" | "RAID_10";
+
+export interface StorageBay {
+  id: number;
+  reference: string;
+  brand: string;
+  purchaseDate?: string;
+  warrantyEndDate?: string;
+  state: OperationalState;
+  maxDisks: number;
+  usedDisks: number;
+  bayType: BayType;
+  raidLevel: RaidLevel;
+  technology: string;
+  interfaces: string;
+  attached: boolean;
+  location?: EquipmentLocation;
+}
+
+export type DiskType = "HDD" | "SSD" | "HYBRIDE";
+
+export interface Disk {
+  id: number;
+  reference: string;
+  diskType: DiskType;
+  capacityGb: number;
+  speedMbps: number;
+  state: OperationalState;
+  health: number;
+  utilization: number;
+  storageBayId?: number | null;
+  storageBayReference?: string | null;
+}
