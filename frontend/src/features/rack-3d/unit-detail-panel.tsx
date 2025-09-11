@@ -8,7 +8,7 @@ import { StateBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatDate, unitReference } from "@/lib/format";
-import { EQUIPMENT_KIND_LABELS } from "@/lib/labels";
+import { equipmentKindLabel } from "@/lib/labels";
 import type { RackUnit } from "@/lib/types/inventory";
 
 interface Props {
@@ -89,7 +89,7 @@ export function UnitDetailPanel({ position, unit, capacity, onClose, onEdit, onD
             </span>
           </div>
           <div className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-            {EQUIPMENT_KIND_LABELS[unit.equipment.kind]} · {unit.equipment.brand}
+            {equipmentKindLabel(unit.equipment)} · {unit.equipment.brand}
             {unit.equipment.specs && (
               <>
                 <br />

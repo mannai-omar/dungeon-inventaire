@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { EQUIPMENT_KIND_LABELS } from "@/lib/labels";
+import { equipmentKindLabel } from "@/lib/labels";
 import type { RackUnit } from "@/lib/types/inventory";
 
 /** Liste des unités occupées, de la plus haute à la plus basse. */
@@ -22,7 +22,7 @@ export function UnitListPanel({ units, onSelect }: { units: RackUnit[]; onSelect
             <div className="min-w-0">
               <b className="text-primary">{u.reference}</b>
               <div className="truncate text-[11.5px] text-muted-foreground">
-                {u.equipment ? `${EQUIPMENT_KIND_LABELS[u.equipment.kind]} ${u.equipment.reference}` : u.description}
+                {u.equipment ? `${equipmentKindLabel(u.equipment)} ${u.equipment.reference}` : u.description}
               </div>
             </div>
             <Badge variant="info">Occupée</Badge>

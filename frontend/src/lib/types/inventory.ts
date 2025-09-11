@@ -60,6 +60,7 @@ export type EquipmentKind = "SERVER" | "STORAGE_BAY" | "NETWORK";
 export interface EquipmentSummary {
   id: number;
   kind: EquipmentKind;
+  networkType?: NetworkType | null;
   reference: string;
   state: OperationalState;
   brand: string;
@@ -127,4 +128,18 @@ export interface Disk {
   utilization: number;
   storageBayId?: number | null;
   storageBayReference?: string | null;
+}
+
+export type NetworkType = "SWITCH" | "ROUTEUR" | "MODEM" | "POINT_ACCES_WIFI";
+
+export interface NetworkEquipment {
+  id: number;
+  reference: string;
+  brand: string;
+  purchaseDate?: string;
+  warrantyEndDate?: string;
+  networkType: NetworkType;
+  state: OperationalState;
+  attached: boolean;
+  location?: EquipmentLocation;
 }
