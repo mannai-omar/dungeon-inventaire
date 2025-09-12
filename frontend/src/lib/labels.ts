@@ -1,5 +1,5 @@
 import type { BadgeVariant } from "@/components/ui/badge";
-import type { DatacenterStatus, OperationalState } from "@/lib/types/inventory";
+import type { BayType, DatacenterStatus, DiskType, EquipmentKind, NetworkType, OperationalState, RaidLevel } from "@/lib/types/inventory";
 
 /** Libellés français des états opérationnels. */
 export const STATE_LABELS: Record<OperationalState, string> = {
@@ -35,3 +35,30 @@ export const DATACENTER_STATUS_LABELS: Record<DatacenterStatus, string> = {
 
 /** États proposés pour une armoire. */
 export const RACK_STATES: OperationalState[] = ["EN_SERVICE", "EN_MAINTENANCE", "HORS_SERVICE"];
+
+export const EQUIPMENT_KIND_LABELS: Record<EquipmentKind, string> = {
+  SERVER: "Serveur",
+  STORAGE_BAY: "Baie de stockage",
+  NETWORK: "Équipement réseau",
+};
+
+export const RAID_LEVELS: RaidLevel[] = ["RAID_0", "RAID_1", "RAID_5", "RAID_6", "RAID_10"];
+export const raidLabel = (level: RaidLevel) => level.replace("_", " ");
+
+export const BAY_TYPES: BayType[] = ["SAN", "NAS", "DAS"];
+
+export const DISK_TYPES: DiskType[] = ["SSD", "HDD", "HYBRIDE"];
+export const DISK_TYPE_LABELS: Record<DiskType, string> = { SSD: "SSD", HDD: "HDD", HYBRIDE: "Hybride" };
+
+export const NETWORK_TYPE_LABELS: Record<NetworkType, string> = {
+  POINT_ACCES_WIFI: "Point d'accès WiFi",
+  ROUTEUR: "Routeur",
+  SWITCH: "Switch",
+  MODEM: "Modem",
+};
+export const NETWORK_TYPES = Object.keys(NETWORK_TYPE_LABELS) as NetworkType[];
+
+/** Libellé du type d'un équipement installé (type réseau précis le cas échéant). */
+export function equipmentKindLabel(e: { kind: EquipmentKind; networkType?: NetworkType | null }): string {
+  return e.kind === "NETWORK" && e.networkType ? NETWORK_TYPE_LABELS[e.networkType] : EQUIPMENT_KIND_LABELS[e.kind];
+}

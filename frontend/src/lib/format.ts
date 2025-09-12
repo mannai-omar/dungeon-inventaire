@@ -48,3 +48,18 @@ export function formatRelative(value: string | Date): string {
 export function unitReference(position: number): string {
   return `U${String(position).padStart(3, "0")}`;
 }
+
+/** Libellé d'emplacement court : « ARM-12 · U003 ». */
+export function locationLabel(location: { rackReference: string; unitReference: string }): string {
+  return `${location.rackReference} · ${location.unitReference}`;
+}
+
+/** Capacité disque : 1920 Go → « 1,92 To », 500 Go → « 500 Go ». */
+export function formatCapacity(gb: number): string {
+  return gb >= 1000 ? `${(gb / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} To` : `${gb} Go`;
+}
+
+/** Débit : 7000 → « 7 000 Mo/s ». */
+export function formatSpeed(mbps: number): string {
+  return `${mbps.toLocaleString("fr-FR")} Mo/s`;
+}

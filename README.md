@@ -12,7 +12,7 @@ selon la méthode Scrum en quatre sprints.
 |---|---|---|
 | Sprint 0 | Authentification SSO (Auth0 : Google, GitHub), sessions, profil | ✅ |
 | Sprint 1 | Datacenters (carte) et armoires (vue 3D) | ✅ |
-| Sprint 2 | Unités et équipements (serveurs, baies, disques, réseau) | ⏳ |
+| Sprint 2 | Unités et équipements (serveurs, baies, disques, réseau) | ✅ |
 | Sprint 3 | Journal d'audit | ⏳ |
 
 ## Architecture
@@ -41,6 +41,20 @@ flowchart LR
 - **Armoires** : liste filtrable (centre de données, état) avec taux d'occupation, formulaires, et
   **vue 3D interactive** de 42 unités (rotation, zoom, clic) : bleu = occupée, gris = libre,
   jaune = aperçu, orange = sélection.
+- **Unités** : création avec aperçu 3D en temps réel de la position choisie, modification, suppression
+  (l'équipement installé est détaché), panneau de détail avec l'équipement installé.
+- **Serveurs** : tableau triable et filtrable, indicateurs, affectation à une unité libre
+  (datacenter → armoire → unité), détail de l'affectation et détachement.
+- **Baies de stockage et disques** : niveau RAID, taux d'occupation, association / dissociation des disques
+  avec contrôle de capacité (verrou pessimiste côté serveur), état de santé des disques.
+- **Équipements réseau** : cartes (switch, routeur, modem, point d'accès) et panneau de filtres avancés
+  (type, statut, centre de données).
+
+### Règles d'intégrité
+
+Vérifiées dans les formulaires (Zod) puis par le backend (services + contraintes PostgreSQL) :
+position unique dans une armoire, un équipement au plus par unité, capacité des baies, références uniques,
+suppression d'un datacenter refusée tant qu'il contient des armoires.
 
 Voir aussi [docs/specification.md](docs/specification.md) et [docs/conception.md](docs/conception.md).
 
@@ -68,6 +82,7 @@ createdb -O dungeon dungeon_inventaire
 cd backend
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 # Swagger UI : http://localhost:8080/swagger-ui.html
+# Tests : mvn test
 
 # 3. Frontend
 cd frontend
