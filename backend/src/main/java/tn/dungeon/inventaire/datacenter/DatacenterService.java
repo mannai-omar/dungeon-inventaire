@@ -5,6 +5,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.datacenter.dto.DatacenterDtos.DatacenterRequest;
@@ -20,6 +23,7 @@ public class DatacenterService {
 
     private final DatacenterRepository repository;
     private final RackRepository rackRepository;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public List<DatacenterResponse> list(String q) {
@@ -44,6 +48,7 @@ public class DatacenterService {
         Datacenter d = new Datacenter();
         apply(d, req);
         repository.save(d);
+        auditService.record(AuditAction.CREATE, AuditModule.DATACENTERS, d.getId(), d.getName());
         return DatacenterResponse.from(d, 0);
     }
 
@@ -54,6 +59,7 @@ public class DatacenterService {
             throw new BusinessRuleException("name", "Un datacenter porte déjà ce nom.");
         }
         apply(d, req);
+        auditService.record(AuditAction.UPDATE, AuditModule.DATACENTERS, d.getId(), d.getName());
         return DatacenterResponse.from(d, rackRepository.countByDatacenterId(id));
     }
 
@@ -66,6 +72,7 @@ public class DatacenterService {
             throw new BusinessRuleException("Impossible : %s contient encore %d armoire(s).".formatted(d.getName(), racks));
         }
         repository.delete(d);
+        auditService.record(AuditAction.DELETE, AuditModule.DATACENTERS, id, d.getName());
     }
 
     Datacenter find(Long id) {

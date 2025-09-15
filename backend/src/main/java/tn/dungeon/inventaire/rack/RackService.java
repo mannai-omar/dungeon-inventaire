@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.domain.OperationalState;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
@@ -26,6 +29,7 @@ public class RackService {
     private final DatacenterRepository datacenterRepository;
     private final RackUnitRepository unitRepository;
     private final EquipmentRepository equipmentRepository;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public List<RackResponse> list(Long datacenterId, OperationalState state, String q) {
@@ -61,6 +65,7 @@ public class RackService {
         Rack r = new Rack();
         apply(r, req);
         repository.save(r);
+        auditService.record(AuditAction.CREATE, AuditModule.ARMOIRES, r.getId(), r.getReference());
         return RackResponse.from(r, 0);
     }
 
@@ -71,6 +76,7 @@ public class RackService {
             throw new BusinessRuleException("reference", "Cette référence existe déjà.");
         }
         apply(r, req);
+        auditService.record(AuditAction.UPDATE, AuditModule.ARMOIRES, r.getId(), r.getReference());
         return RackResponse.from(r, unitRepository.countByRackId(id));
     }
 
@@ -81,6 +87,7 @@ public class RackService {
         equipmentRepository.detachAllFromRack(id);
         unitRepository.deleteAllByRackId(id);
         repository.delete(r);
+        auditService.record(AuditAction.DELETE, AuditModule.ARMOIRES, id, r.getReference());
     }
 
     public Rack find(Long id) {

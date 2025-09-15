@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.dungeon.inventaire.admin.dto.AdminDtos.SessionResponse;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.config.SecurityProperties;
 import tn.dungeon.inventaire.security.CurrentAdminService;
@@ -19,6 +22,7 @@ public class SessionService {
 
     private final CurrentAdminService currentAdminService;
     private final AdminSessionRepository sessionRepository;
+    private final AuditService auditService;
     private final SecurityProperties props;
 
     /** Ouvre une session après une authentification SSO réussie (appelé par le frontend au retour d'Auth0). */
@@ -40,6 +44,8 @@ public class SessionService {
         s.setActive(true);
         sessionRepository.save(s);
 
+        auditService.record(AuditAction.READ, AuditModule.AUTHENTIFICATION, admin.getId(),
+                "Connexion SSO (" + admin.getProvider() + ")");
         return toResponse(s, s.getId());
     }
 
@@ -59,6 +65,8 @@ public class SessionService {
         if (!s.isActive()) return;
         s.setActive(false);
         s.setEndedAt(Instant.now());
+        auditService.record(AuditAction.DELETE, AuditModule.AUTHENTIFICATION, admin.getId(),
+                (isLogout ? "Déconnexion" : "Révocation de session") + " (" + UserAgentParser.describe(s.getUserAgent()) + ")");
     }
 
     private static SessionResponse toResponse(AdminSession s, UUID current) {

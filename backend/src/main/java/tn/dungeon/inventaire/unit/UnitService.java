@@ -3,6 +3,10 @@ package tn.dungeon.inventaire.unit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
+import tn.dungeon.inventaire.common.domain.UnitReference;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.equipment.Equipment;
@@ -18,7 +22,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Gestion des unités d'une armoire et de l'équipement qu'elles accueillent. */
+/** Gestion des unités d'une armoire (sprint 2). */
 @Service
 @RequiredArgsConstructor
 public class UnitService {
@@ -26,6 +30,7 @@ public class UnitService {
     private final RackUnitRepository repository;
     private final RackService rackService;
     private final EquipmentRepository equipmentRepository;
+    private final AuditService auditService;
 
     /** Unités d'une armoire, de la position la plus haute à la plus basse, avec leur équipement. */
     @Transactional(readOnly = true)
@@ -54,6 +59,7 @@ public class UnitService {
         u.setDescription(req.description().trim());
         u.setInstalledOn(req.installedOn());
         repository.save(u);
+        auditService.record(AuditAction.CREATE, AuditModule.UNITES, u.getId(), label(u));
         return UnitResponse.from(u, null);
     }
 
@@ -67,6 +73,7 @@ public class UnitService {
         u.setPosition(req.position());
         u.setDescription(req.description().trim());
         u.setInstalledOn(req.installedOn());
+        auditService.record(AuditAction.UPDATE, AuditModule.UNITES, u.getId(), label(u));
         return UnitResponse.from(u, equipmentRepository.findByUnitId(id).map(EquipmentSummary::from).orElse(null));
     }
 
@@ -75,7 +82,9 @@ public class UnitService {
     public void delete(Long id) {
         RackUnit u = find(id);
         equipmentRepository.findByUnitId(id).ifPresent(Equipment::detach);
+        String label = label(u);
         repository.delete(u);
+        auditService.record(AuditAction.DELETE, AuditModule.UNITES, id, label);
     }
 
     public RackUnit find(Long id) {
@@ -86,5 +95,9 @@ public class UnitService {
         if (position < 1 || position > rack.getCapacityUnits()) {
             throw new BusinessRuleException("position", "La position doit être comprise entre 1 et %d.".formatted(rack.getCapacityUnits()));
         }
+    }
+
+    private static String label(RackUnit u) {
+        return UnitReference.of(u.getPosition()) + " · " + u.getRack().getReference();
     }
 }

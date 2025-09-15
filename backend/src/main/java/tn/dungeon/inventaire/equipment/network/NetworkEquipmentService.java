@@ -3,6 +3,9 @@ package tn.dungeon.inventaire.equipment.network;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.domain.OperationalState;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
@@ -22,6 +25,7 @@ public class NetworkEquipmentService {
     private final NetworkEquipmentRepository repository;
     private final EquipmentRepository equipmentRepository;
     private final UnitService unitService;
+    private final AuditService auditService;
 
     /** Liste filtrable par type, état et centre de données (panneau de filtres avancés). */
     @Transactional(readOnly = true)
@@ -44,6 +48,7 @@ public class NetworkEquipmentService {
         apply(n, req);
         placeIn(n, req.unitId());
         repository.save(n);
+        auditService.record(AuditAction.CREATE, AuditModule.EQUIPEMENTS, n.getId(), n.getReference());
         return NetworkEquipmentResponse.from(n);
     }
 
@@ -58,6 +63,7 @@ public class NetworkEquipmentService {
         if (!Objects.equals(currentUnit, req.unitId())) {
             placeIn(n, req.unitId());
         }
+        auditService.record(AuditAction.UPDATE, AuditModule.EQUIPEMENTS, n.getId(), n.getReference());
         return NetworkEquipmentResponse.from(n);
     }
 
@@ -65,6 +71,7 @@ public class NetworkEquipmentService {
     public void delete(Long id) {
         NetworkEquipment n = find(id);
         repository.delete(n);
+        auditService.record(AuditAction.DELETE, AuditModule.EQUIPEMENTS, id, n.getReference());
     }
 
     private void placeIn(NetworkEquipment n, Long unitId) {
