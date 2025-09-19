@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.domain.OperationalState;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.equipment.storagebay.StorageBay;
@@ -24,6 +25,8 @@ class DiskServiceTest {
     DiskRepository repository;
     @Mock
     StorageBayRepository bayRepository;
+    @Mock
+    AuditService auditService;
 
     @InjectMocks
     DiskService service;

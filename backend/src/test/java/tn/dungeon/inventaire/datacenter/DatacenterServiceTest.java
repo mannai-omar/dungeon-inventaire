@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.datacenter.dto.DatacenterDtos.DatacenterRequest;
 import tn.dungeon.inventaire.rack.RackRepository;
@@ -24,6 +25,8 @@ class DatacenterServiceTest {
     DatacenterRepository repository;
     @Mock
     RackRepository rackRepository;
+    @Mock
+    AuditService auditService;
 
     @InjectMocks
     DatacenterService service;

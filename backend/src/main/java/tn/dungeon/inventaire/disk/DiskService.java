@@ -3,6 +3,9 @@ package tn.dungeon.inventaire.disk;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.disk.dto.DiskDtos.DiskRequest;
@@ -20,6 +23,7 @@ public class DiskService {
 
     private final DiskRepository repository;
     private final StorageBayRepository bayRepository;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public List<DiskResponse> list() {
@@ -35,6 +39,7 @@ public class DiskService {
         apply(d, req);
         d.setStorageBay(req.storageBayId() == null ? null : lockBayWithFreeSlot(req.storageBayId(), null, "storageBayId"));
         repository.save(d);
+        auditService.record(AuditAction.CREATE, AuditModule.DISQUES, d.getId(), d.getReference());
         return DiskResponse.from(d);
     }
 
@@ -49,6 +54,7 @@ public class DiskService {
         if (!Objects.equals(currentBay, req.storageBayId())) {
             d.setStorageBay(req.storageBayId() == null ? null : lockBayWithFreeSlot(req.storageBayId(), id, "storageBayId"));
         }
+        auditService.record(AuditAction.UPDATE, AuditModule.DISQUES, d.getId(), d.getReference());
         return DiskResponse.from(d);
     }
 
@@ -60,6 +66,7 @@ public class DiskService {
         }
         StorageBay bay = lockBayWithFreeSlot(bayId, id, "storageBayId");
         d.setStorageBay(bay);
+        auditService.record(AuditAction.UPDATE, AuditModule.DISQUES, id, d.getReference() + " → " + bay.getReference());
         return DiskResponse.from(d);
     }
 
@@ -69,7 +76,9 @@ public class DiskService {
         if (d.getStorageBay() == null) {
             throw new BusinessRuleException("Le disque %s n'est associé à aucune baie.".formatted(d.getReference()));
         }
+        String bay = d.getStorageBay().getReference();
         d.setStorageBay(null);
+        auditService.record(AuditAction.UPDATE, AuditModule.DISQUES, id, d.getReference() + " désaffecté de " + bay);
         return DiskResponse.from(d);
     }
 
@@ -77,6 +86,7 @@ public class DiskService {
     public void delete(Long id) {
         Disk d = find(id);
         repository.delete(d);
+        auditService.record(AuditAction.DELETE, AuditModule.DISQUES, id, d.getReference());
     }
 
     /**
