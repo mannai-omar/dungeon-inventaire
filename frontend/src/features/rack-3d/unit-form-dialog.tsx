@@ -7,8 +7,9 @@ import { useForm, useWatch } from "react-hook-form";
 import { FormSection, SelectField, TextField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormItem, FormLabel } from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { api } from "@/lib/api/client";
 import { unitReference } from "@/lib/format";
@@ -86,10 +87,10 @@ export function UnitFormDialog({ open, onOpenChange, rack, units, unit, initialP
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <div className="grid grid-cols-2 gap-x-3.5 gap-y-3">
               <FormSection>Informations générales</FormSection>
-              <FormItem className="col-span-2 sm:col-span-1">
-                <FormLabel>Référence</FormLabel>
-                <Input value={position ? unitReference(Number(position)) : ""} placeholder="Calculée automatiquement" readOnly />
-              </FormItem>
+              <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
+                <Label htmlFor="unit-reference">Référence</Label>
+                <Input id="unit-reference" value={position ? unitReference(Number(position)) : ""} placeholder="Calculée automatiquement" readOnly />
+              </div>
               <TextField control={form.control} name="description" label="Description" placeholder="ex : Serveur web" required half />
               <TextField control={form.control} name="installedOn" label="Date d'installation" type="date" required />
               <FormSection>Position dans le rack</FormSection>
