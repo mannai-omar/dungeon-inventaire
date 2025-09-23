@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { HardDrive } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -12,6 +11,7 @@ import { api } from "@/lib/api/client";
 import { ALL_STATES, DISK_TYPES, DISK_TYPE_LABELS, STATE_LABELS } from "@/lib/labels";
 import { NO_BAY, diskDefaults, diskSchema, toDiskRequest, type DiskFormInput, type DiskFormValues } from "@/lib/schemas/disk";
 import type { Disk, StorageBay } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -29,7 +29,7 @@ export function bayOption(bay: StorageBay, disk?: Disk) {
 export function DiskFormDialog({ open, onOpenChange, disk, bays }: Props) {
   const mutate = useApiMutation();
   const form = useForm<DiskFormInput, unknown, DiskFormValues>({
-    resolver: zodResolver(diskSchema),
+    resolver: formResolver(diskSchema),
     defaultValues: diskDefaults(disk),
   });
 

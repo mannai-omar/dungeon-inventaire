@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Link2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -10,7 +9,7 @@ import { FormDialog } from "@/components/common/form-dialog";
 import { SelectField } from "@/components/form/fields";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { api } from "@/lib/api/client";
-import { requiredSelect } from "@/lib/schemas/helpers";
+import { formResolver, requiredSelect } from "@/lib/schemas/helpers";
 import type { Disk, StorageBay } from "@/lib/types/inventory";
 import { bayOption } from "./disk-form-dialog";
 
@@ -26,7 +25,7 @@ interface Props {
 /** Association d'un disque à une baie ; le backend refuse une baie pleine. */
 export function AttachDiskDialog({ disk, bays, onOpenChange }: Props) {
   const mutate = useApiMutation();
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { storageBayId: "" } });
+  const form = useForm<Values>({ resolver: formResolver(schema), defaultValues: { storageBayId: "" } });
 
   useEffect(() => {
     if (disk) form.reset({ storageBayId: "" });

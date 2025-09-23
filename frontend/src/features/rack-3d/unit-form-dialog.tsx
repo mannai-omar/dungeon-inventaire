@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Server } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -15,6 +14,7 @@ import { api } from "@/lib/api/client";
 import { unitReference } from "@/lib/format";
 import { toUnitRequest, unitDefaults, unitSchema, type UnitFormInput, type UnitFormValues } from "@/lib/schemas/unit";
 import type { Rack, RackUnit } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -37,7 +37,7 @@ interface Props {
 export function UnitFormDialog({ open, onOpenChange, rack, units, unit, initialPosition, onPreview, onSaved }: Props) {
   const mutate = useApiMutation();
   const form = useForm<UnitFormInput, unknown, UnitFormValues>({
-    resolver: zodResolver(unitSchema),
+    resolver: formResolver(unitSchema),
     defaultValues: unitDefaults(unit, initialPosition),
   });
   const position = useWatch({ control: form.control, name: "position" });

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Server } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -14,6 +13,7 @@ import { api } from "@/lib/api/client";
 import { RACK_STATES, STATE_LABELS } from "@/lib/labels";
 import { rackDefaults, rackSchema, toRackRequest, type RackFormInput, type RackFormValues } from "@/lib/schemas/rack";
 import type { Datacenter, Rack } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -28,7 +28,7 @@ interface Props {
 export function RackFormDialog({ open, onOpenChange, datacenters, rack, datacenterId, suggestedReference }: Props) {
   const mutate = useApiMutation();
   const form = useForm<RackFormInput, unknown, RackFormValues>({
-    resolver: zodResolver(rackSchema),
+    resolver: formResolver(rackSchema),
     defaultValues: rackDefaults(rack, datacenterId, suggestedReference),
   });
 

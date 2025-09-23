@@ -1,3 +1,5 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { Resolver } from "react-hook-form";
 import { z } from "zod";
 
 /** Texte obligatoire (espaces de début et de fin ignorés). */
@@ -27,3 +29,12 @@ export const notInFuture = (value: string | undefined) => !value || value <= new
 export const nullIfEmpty = (value?: string | null) => (value && value.trim() ? value.trim() : null);
 
 export const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Résolveur React Hook Form typé sur l'entrée ET la sortie du schéma Zod.
+ * `zodResolver` est typé sur la sortie seule ; or les champs numériques arrivent
+ * sous forme de chaînes (entrée) puis sont convertis (sortie) par `numeric()`.
+ */
+export function formResolver<S extends z.ZodTypeAny>(schema: S): Resolver<z.input<S>, unknown> {
+  return zodResolver(schema) as unknown as Resolver<z.input<S>, unknown>;
+}

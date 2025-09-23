@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Server as ServerIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -12,6 +11,7 @@ import { api } from "@/lib/api/client";
 import { ALL_STATES, STATE_LABELS } from "@/lib/labels";
 import { serverDefaults, serverSchema, toServerRequest, type ServerFormInput, type ServerFormValues } from "@/lib/schemas/server";
 import type { Server } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -22,7 +22,7 @@ interface Props {
 export function ServerFormDialog({ open, onOpenChange, server }: Props) {
   const mutate = useApiMutation();
   const form = useForm<ServerFormInput, unknown, ServerFormValues>({
-    resolver: zodResolver(serverSchema),
+    resolver: formResolver(serverSchema),
     defaultValues: serverDefaults(server),
   });
 
