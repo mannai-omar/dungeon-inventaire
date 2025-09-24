@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Wifi } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -18,6 +17,7 @@ import {
   type NetworkEquipmentFormValues,
 } from "@/lib/schemas/network-equipment";
 import type { Datacenter, NetworkEquipment, Rack, RackUnit } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -30,7 +30,7 @@ interface Props {
 export function NetworkEquipmentFormDialog({ open, onOpenChange, equipment, datacenters, racks }: Props) {
   const mutate = useApiMutation();
   const form = useForm<NetworkEquipmentFormInput, unknown, NetworkEquipmentFormValues>({
-    resolver: zodResolver(networkEquipmentSchema),
+    resolver: formResolver(networkEquipmentSchema),
     defaultValues: networkEquipmentDefaults(equipment),
   });
   const [datacenterId, rackId] = useWatch({ control: form.control, name: ["datacenterId", "rackId"] });

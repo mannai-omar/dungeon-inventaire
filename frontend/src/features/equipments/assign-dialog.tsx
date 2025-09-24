@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { MapPin } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -10,7 +9,7 @@ import { FormDialog } from "@/components/common/form-dialog";
 import { SelectField } from "@/components/form/fields";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { api } from "@/lib/api/client";
-import { requiredSelect } from "@/lib/schemas/helpers";
+import { formResolver, requiredSelect } from "@/lib/schemas/helpers";
 import type { Datacenter, EquipmentLocation, Rack, RackUnit } from "@/lib/types/inventory";
 
 const assignSchema = z.object({
@@ -39,7 +38,7 @@ interface Props {
 export function AssignDialog({ open, onOpenChange, equipmentId, label, specs, datacenters, racks }: Props) {
   const mutate = useApiMutation();
   const form = useForm<AssignInput, unknown, AssignValues>({
-    resolver: zodResolver(assignSchema),
+    resolver: formResolver(assignSchema),
     defaultValues: { datacenterId: "", rackId: "", unitId: "" },
   });
   const [datacenterId, rackId] = useWatch({ control: form.control, name: ["datacenterId", "rackId"] });

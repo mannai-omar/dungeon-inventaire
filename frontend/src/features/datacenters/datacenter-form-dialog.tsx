@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Database } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -17,6 +16,7 @@ import {
   type DatacenterFormValues,
 } from "@/lib/schemas/datacenter";
 import type { Datacenter } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -28,7 +28,7 @@ interface Props {
 export function DatacenterFormDialog({ open, onOpenChange, datacenter }: Props) {
   const mutate = useApiMutation();
   const form = useForm<DatacenterFormInput, unknown, DatacenterFormValues>({
-    resolver: zodResolver(datacenterSchema),
+    resolver: formResolver(datacenterSchema),
     defaultValues: datacenterDefaults(datacenter),
   });
 

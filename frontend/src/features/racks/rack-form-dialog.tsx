@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Server } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { FormDialog } from "@/components/common/form-dialog";
 import { SelectField, TextField } from "@/components/form/fields";
-import { FormItem, FormLabel } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { api } from "@/lib/api/client";
 import { RACK_STATES, STATE_LABELS } from "@/lib/labels";
 import { rackDefaults, rackSchema, toRackRequest, type RackFormInput, type RackFormValues } from "@/lib/schemas/rack";
 import type { Datacenter, Rack } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -28,7 +28,7 @@ interface Props {
 export function RackFormDialog({ open, onOpenChange, datacenters, rack, datacenterId, suggestedReference }: Props) {
   const mutate = useApiMutation();
   const form = useForm<RackFormInput, unknown, RackFormValues>({
-    resolver: zodResolver(rackSchema),
+    resolver: formResolver(rackSchema),
     defaultValues: rackDefaults(rack, datacenterId, suggestedReference),
   });
 
@@ -65,10 +65,10 @@ export function RackFormDialog({ open, onOpenChange, datacenters, rack, datacent
         options={datacenters.map((d) => ({ value: String(d.id), label: d.name }))}
       />
       <TextField control={c} name="reference" label="Référence" required />
-      <FormItem className="col-span-2 sm:col-span-1">
-        <FormLabel>Capacité (unités)</FormLabel>
-        <Input value={rack?.capacityUnits ?? 42} readOnly />
-      </FormItem>
+      <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
+        <Label htmlFor="rack-capacity">Capacité (unités)</Label>
+        <Input id="rack-capacity" value={rack?.capacityUnits ?? 42} readOnly />
+      </div>
       <TextField control={c} name="maxTemperature" label="Température max (°C)" type="number" required half />
       <SelectField
         control={c}

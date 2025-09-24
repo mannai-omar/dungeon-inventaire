@@ -7,7 +7,7 @@ ON CONFLICT (auth_provider_id) DO NOTHING;
 
 -- Historique relatif à la date d'exécution de la migration (hier et aujourd'hui).
 INSERT INTO audit_logs (occurred_at, admin_id, actor_name, action, module, target_label, endpoint)
-SELECT date_trunc('day', now()) + l.day_offset * INTERVAL '1 day' + l.at,
+SELECT date_trunc('day', now()) + l.day_offset * INTERVAL '1 day' + l.at::interval,
        a.id, a.full_name, l.action, l.module, l.target, l.endpoint
 FROM (VALUES (-1, TIME '11:17', 'dev|mannai.omar', 'READ', 'AUTHENTIFICATION', 'Connexion SSO (Dev)', 'POST /api/auth/sessions'),
              (-1, TIME '15:02', 'dev|jlassi.amine', 'UPDATE', 'EQUIPEMENTS', 'SW-48', 'PUT /api/network-equipments/6'),

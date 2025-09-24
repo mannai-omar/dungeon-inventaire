@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Database } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -18,6 +17,7 @@ import {
   type StorageBayFormValues,
 } from "@/lib/schemas/storage-bay";
 import type { StorageBay } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -28,7 +28,7 @@ interface Props {
 export function StorageBayFormDialog({ open, onOpenChange, bay }: Props) {
   const mutate = useApiMutation();
   const form = useForm<StorageBayFormInput, unknown, StorageBayFormValues>({
-    resolver: zodResolver(storageBaySchema),
+    resolver: formResolver(storageBaySchema),
     defaultValues: storageBayDefaults(bay),
   });
 
