@@ -3,6 +3,9 @@ package tn.dungeon.inventaire.equipment.storagebay;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.disk.DiskRepository;
@@ -20,6 +23,7 @@ public class StorageBayService {
     private final StorageBayRepository repository;
     private final EquipmentRepository equipmentRepository;
     private final DiskRepository diskRepository;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public List<StorageBayResponse> list() {
@@ -43,6 +47,7 @@ public class StorageBayService {
         StorageBay b = new StorageBay();
         apply(b, req);
         repository.save(b);
+        auditService.record(AuditAction.CREATE, AuditModule.BAIES_DE_STOCKAGE, b.getId(), b.getReference());
         return StorageBayResponse.from(b, 0);
     }
 
@@ -57,6 +62,7 @@ public class StorageBayService {
             throw new BusinessRuleException("maxDisks", "Au moins %d (disques déjà associés).".formatted(used));
         }
         apply(b, req);
+        auditService.record(AuditAction.UPDATE, AuditModule.BAIES_DE_STOCKAGE, b.getId(), b.getReference());
         return StorageBayResponse.from(b, used);
     }
 
@@ -66,6 +72,7 @@ public class StorageBayService {
         StorageBay b = find(id);
         diskRepository.detachAllFromBay(id);
         repository.delete(b);
+        auditService.record(AuditAction.DELETE, AuditModule.BAIES_DE_STOCKAGE, id, b.getReference());
     }
 
     private StorageBay find(Long id) {

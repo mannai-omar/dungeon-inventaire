@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Server } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { FormSection, SelectField, TextField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormItem, FormLabel } from "@/components/ui/form";
+import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { api } from "@/lib/api/client";
 import { unitReference } from "@/lib/format";
 import { toUnitRequest, unitDefaults, unitSchema, type UnitFormInput, type UnitFormValues } from "@/lib/schemas/unit";
 import type { Rack, RackUnit } from "@/lib/types/inventory";
+import { formResolver } from "@/lib/schemas/helpers";
 
 interface Props {
   open: boolean;
@@ -37,7 +38,7 @@ interface Props {
 export function UnitFormDialog({ open, onOpenChange, rack, units, unit, initialPosition, onPreview, onSaved }: Props) {
   const mutate = useApiMutation();
   const form = useForm<UnitFormInput, unknown, UnitFormValues>({
-    resolver: zodResolver(unitSchema),
+    resolver: formResolver(unitSchema),
     defaultValues: unitDefaults(unit, initialPosition),
   });
   const position = useWatch({ control: form.control, name: "position" });
@@ -86,10 +87,10 @@ export function UnitFormDialog({ open, onOpenChange, rack, units, unit, initialP
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <div className="grid grid-cols-2 gap-x-3.5 gap-y-3">
               <FormSection>Informations générales</FormSection>
-              <FormItem className="col-span-2 sm:col-span-1">
-                <FormLabel>Référence</FormLabel>
-                <Input value={position ? unitReference(Number(position)) : ""} placeholder="Calculée automatiquement" readOnly />
-              </FormItem>
+              <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
+                <Label htmlFor="unit-reference">Référence</Label>
+                <Input id="unit-reference" value={position ? unitReference(Number(position)) : ""} placeholder="Calculée automatiquement" readOnly />
+              </div>
               <TextField control={form.control} name="description" label="Description" placeholder="ex : Serveur web" required half />
               <TextField control={form.control} name="installedOn" label="Date d'installation" type="date" required />
               <FormSection>Position dans le rack</FormSection>

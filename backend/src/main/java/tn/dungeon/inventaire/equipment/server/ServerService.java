@@ -3,6 +3,9 @@ package tn.dungeon.inventaire.equipment.server;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.dungeon.inventaire.audit.AuditAction;
+import tn.dungeon.inventaire.audit.AuditModule;
+import tn.dungeon.inventaire.audit.AuditService;
 import tn.dungeon.inventaire.common.exception.BusinessRuleException;
 import tn.dungeon.inventaire.common.exception.NotFoundException;
 import tn.dungeon.inventaire.equipment.EquipmentRepository;
@@ -17,6 +20,7 @@ public class ServerService {
 
     private final ServerRepository repository;
     private final EquipmentRepository equipmentRepository;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public List<ServerResponse> list() {
@@ -40,6 +44,7 @@ public class ServerService {
         Server s = new Server();
         apply(s, req);
         repository.save(s);
+        auditService.record(AuditAction.CREATE, AuditModule.EQUIPEMENTS, s.getId(), "Serveur " + s.getReference());
         return ServerResponse.from(s);
     }
 
@@ -53,6 +58,7 @@ public class ServerService {
             throw new BusinessRuleException("ipAddress", "Cette adresse IP est déjà attribuée.");
         }
         apply(s, req);
+        auditService.record(AuditAction.UPDATE, AuditModule.EQUIPEMENTS, s.getId(), "Serveur " + s.getReference());
         return ServerResponse.from(s);
     }
 
@@ -61,6 +67,7 @@ public class ServerService {
     public void delete(Long id) {
         Server s = find(id);
         repository.delete(s);
+        auditService.record(AuditAction.DELETE, AuditModule.EQUIPEMENTS, id, "Serveur " + s.getReference());
     }
 
     private Server find(Long id) {

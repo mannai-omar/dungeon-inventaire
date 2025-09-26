@@ -1,4 +1,5 @@
 import type { BadgeVariant } from "@/components/ui/badge";
+import type { AuditAction, AuditModule } from "@/lib/types/audit";
 import type { BayType, DatacenterStatus, DiskType, EquipmentKind, NetworkType, OperationalState, RaidLevel } from "@/lib/types/inventory";
 
 /** Libellés français des états opérationnels. */
@@ -62,3 +63,22 @@ export const NETWORK_TYPES = Object.keys(NETWORK_TYPE_LABELS) as NetworkType[];
 export function equipmentKindLabel(e: { kind: EquipmentKind; networkType?: NetworkType | null }): string {
   return e.kind === "NETWORK" && e.networkType ? NETWORK_TYPE_LABELS[e.networkType] : EQUIPMENT_KIND_LABELS[e.kind];
 }
+
+export const AUDIT_ACTIONS: AuditAction[] = ["CREATE", "UPDATE", "DELETE", "READ"];
+
+export const AUDIT_ACTION_VARIANTS: Record<AuditAction, BadgeVariant> = {
+  CREATE: "success",
+  UPDATE: "info",
+  DELETE: "danger",
+  READ: "neutral",
+};
+
+export const AUDIT_MODULE_LABELS: Record<AuditModule, string> = {
+  AUTHENTIFICATION: "Authentification",
+  DATACENTERS: "Centres de données",
+  ARMOIRES: "Armoires",
+  UNITES: "Unités",
+  EQUIPEMENTS: "Équipements",
+  BAIES_DE_STOCKAGE: "Baies de stockage",
+  DISQUES: "Disques",
+};

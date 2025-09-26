@@ -29,7 +29,7 @@ export function useApiMutation() {
     async <T, F extends FieldValues = FieldValues>(action: () => Promise<T>, options: Options<F>): Promise<MutationResult<T>> => {
       try {
         const data = await action();
-        toast.success(options.success);
+        toast.success(options.success, { description: "Action enregistrée dans le journal d'audit." });
         if (options.refresh !== false) router.refresh();
         return { ok: true, data };
       } catch (e) {
